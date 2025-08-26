@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.theflyy.leapaidairy.model.LocalModelManager
+import com.theflyy.leapaidairy.ui.theme.ChatScreen
 import com.theflyy.leapaidairy.ui.theme.ChatState
 import com.theflyy.leapaidairy.ui.theme.ChatViewModel
 import kotlinx.coroutines.flow.StateFlow
@@ -54,133 +55,6 @@ class MainActivity : ComponentActivity() {
                         onSend = { vm.sendUserMessage(it) },
                         onClear = { vm.clearChat() }
                     )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ChatScreen(
-    state: ChatState,                    // <-- now a plain ChatState
-    onSend: (String) -> Unit,
-    onClear: () -> Unit
-) {
-    val Bg = Color(0xFFF9F8FC)
-    val TextPrimary = Color(0xFF100D1B)
-    val TextSecondary = Color(0xFF594C9A)
-    val Accent = Color(0xFF5F42F0)
-    val InputBg = Color(0xFFE9E7F3)
-
-    var input by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Bg)
-            .imePadding()
-    ) {
-        TopAppBar(
-            title = { Text("Stitch Chat (Local LLM)", color = TextPrimary, fontWeight = FontWeight.Bold) },
-            actions = { TextButton(onClick = onClear) { Text("Clear", color = Accent) } },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = Bg)
-        )
-
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(vertical = 12.dp)
-        ) {
-            itemsIndexed(state.messages) { _, msg ->
-                val isUser = msg.role.equals("user", ignoreCase = true)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
-                ) {
-                    Surface(
-                        color = if (isUser) Accent else Color.White,
-                        contentColor = if (isUser) Bg else TextPrimary,
-                        shape = RoundedCornerShape(14.dp),
-                        tonalElevation = if (isUser) 0.dp else 2.dp,
-                        shadowElevation = if (isUser) 0.dp else 2.dp
-                    ) {
-                        Text(
-                            msg.content,
-                            modifier = Modifier.padding(12.dp),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp)
-                    .background(InputBg, RoundedCornerShape(12.dp))
-            ) {
-                TextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    placeholder = { Text("Write your message…", color = TextSecondary) },
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = InputBg,
-                        unfocusedContainerColor = InputBg,
-                        disabledContainerColor = InputBg,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = TextPrimary
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = {
-                        val text = input.trim()
-                        if (text.isNotEmpty()) {
-                            onSend(text)
-                            input = ""
-                        }
-                    }),
-                    modifier = Modifier
-                        .matchParentSize()
-                        .padding(end = 84.dp)
-                )
-
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = {
-                            val text = input.trim()
-                            if (text.isNotEmpty()) {
-                                onSend(text); input = ""
-                            }
-                        },
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Accent,
-                            contentColor = Bg
-                        ),
-                        enabled = input.isNotBlank(),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-                    ) {
-                        Icon(Icons.Outlined.Send, contentDescription = "Send")
-                        Spacer(Modifier.width(6.dp))
-                        Text("Send", style = MaterialTheme.typography.labelMedium)
-                    }
                 }
             }
         }
